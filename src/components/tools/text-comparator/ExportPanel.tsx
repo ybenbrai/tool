@@ -1,14 +1,11 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { useRef } from "react";
 
 interface ExportPanelProps {
   exportContent: string;
 }
 
 export function ExportPanel({ exportContent }: ExportPanelProps) {
-  const printRef = useRef<HTMLDivElement>(null);
-
   function handlePrint() {
     const printWindow = window.open("", "_blank");
     if (printWindow) {

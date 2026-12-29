@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
 import { uploadFile } from "@uploadcare/upload-client";
 
-const REPLICATE_API_TOKEN = "r8_7KKPTZMEKuzyRardZXFXTJqFrIeP7tf02HOaS";
 const UPLOADCARE_PUBLIC_KEY = "12af1de8a57fb54b0236"; // replace with your real public key
 
 async function uploadToUploadcare(file: File): Promise<string> {
@@ -37,14 +36,8 @@ async function removeBackground(file: File): Promise<string | null> {
 
   while (prediction.status !== "succeeded" && prediction.status !== "failed") {
     await new Promise((r) => setTimeout(r, 2000));
-    const poll = await fetch(
-      `https://api.replicate.com/v1/predictions/${prediction.id}`,
-      {
-        headers: {
-          Authorization: `Token ${REPLICATE_API_TOKEN}`,
-        },
-      }
-    );
+    const poll = await fetch(`/api?id=${prediction.id}`);
+    if (!poll.ok) throw new Error("API error: " + poll.statusText);
     prediction = await poll.json();
   }
 

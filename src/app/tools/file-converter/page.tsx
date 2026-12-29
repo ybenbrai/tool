@@ -48,8 +48,10 @@ async function convertImageToPDF(file: File): Promise<Blob | null> {
 
 async function convertPDFtoPNG(file: File): Promise<Blob | null> {
   const pdfjsLib = await import("pdfjs-dist");
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
   const page = await pdf.getPage(1);
@@ -122,10 +124,11 @@ export default function FileConverter() {
           result = await convertPDFtoPNG(file);
         } else if (format === "docx") {
           // PDF to DOCX: extract text and create DOCX
-          // @ts-expect-error pdfjs-dist types are incomplete for legacy import
-          const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.js");
-          pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.2.67/pdf.worker.min.js";
+          const pdfjsLib = await import("pdfjs-dist");
+          pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
           const arrayBuffer = await file.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
           let text = "";
