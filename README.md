@@ -31,7 +31,7 @@ goes to this server, is looked at in memory and forgotten. No outside service is
    first a quick version (about 2 seconds), then a finer one (about 10) that quietly takes its place.
 2. The browser lays that outline over the full photo (`src/lib/cutout/matte.ts`): the edge follows the real pixels, and the colour of the old background is taken out of hair and fur.
 
-One photo is worked on at a time and the models leave memory after 15 quiet minutes. `CUTOUT_THREADS` sets how many processor threads it may use (6).
+One photo is worked on at a time. The models run in a helper process (`scripts/cutout-worker.mjs`) that stops after 2 quiet minutes, so its memory is free again. `CUTOUT_THREADS` sets how many processor threads it may use (6).
 
 ## Run it
 
