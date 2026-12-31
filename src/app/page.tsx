@@ -1,106 +1,37 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, FileText, FileUp, Image as ImageIcon } from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Input } from "@/components/ui/input";
 import { useState } from "react";
-
-const tools = [
-  {
-    name: "Text Comparator",
-    description: "Compare two texts side by side and highlight differences.",
-    href: "/tools/text-comparator",
-    icon: <FileText className="w-6 h-6 text-primary" />,
-  },
-  {
-    name: "File Converter",
-    description: "Convert PDF, images, or docs to other formats.",
-    href: "/tools/file-converter",
-    icon: <FileUp className="w-6 h-6 text-primary" />,
-  },
-  {
-    name: "Background Remover",
-    description: "Remove the background from any image.",
-    href: "/tools/background-remover",
-    icon: <ImageIcon className="w-6 h-6 text-primary" />,
-  },
-  {
-    name: "Common Internet Tools",
-    description: "A curated list of popular online tools (free, paid, login).",
-    href: "/tools/common-internet-tools",
-    icon: <ArrowRight className="w-6 h-6 text-primary" />,
-  },
-];
+import { Search } from "lucide-react";
+import { SiteHeader } from "@/components/tool-page";
+import { Input } from "@/components/ui";
+import { TOOLS } from "@/lib/tools";
 
 export default function Home() {
   const [search, setSearch] = useState("");
-  const filteredTools = tools.filter(
-    (tool) =>
-      tool.name.toLowerCase().includes(search.toLowerCase()) ||
-      tool.description.toLowerCase().includes(search.toLowerCase())
-  );
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const found = TOOLS.filter((t) => words.every((w) => `${t.name} ${t.text} ${t.words}`.toLowerCase().includes(w)));
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      {/* Top Nav */}
-      <header className="w-full flex items-center justify-between px-6 py-4 border-b border-border/40">
-        <span className="font-bold text-lg tracking-tight">
-          Swiss Army Tools
-        </span>
-        <ThemeToggle />
-      </header>
-      {/* Hero Section */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-16">
-        <div className="w-full flex flex-col items-center">
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 text-center tracking-tight bg-gradient-to-br from-primary to-accent bg-clip-text text-transparent">
-            Swiss Army Tools for Developers & Creators
-          </h1>
-          <p className="text-lg text-muted-foreground mb-6 text-center max-w-xl">
-            A growing collection of fast, elegant, and useful tools for your
-            daily workflow.
-          </p>
-          <div className="w-full max-w-xl mb-10">
-            <Input
-              type="search"
-              placeholder="Search tools..."
-              className="text-lg px-5 py-4 shadow-md border-2 border-border focus:border-primary transition"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-6xl px-4 pt-12 pb-20">
+        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">Small tools that just work.</h1>
+        <p className="mt-3 max-w-xl text-lg text-muted-foreground text-pretty">For photos, PDF and text. Free, without an account.</p>
+        <div className="relative mt-7 max-w-md">
+          <Search className="pointer-events-none absolute start-3.5 top-3.5 size-5 text-muted-foreground" aria-hidden="true" />
+          <Input type="search" aria-label="Search the tools" placeholder="Search: pdf, photo, qr…" className="h-12 ps-11" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        {/* Tool Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 w-full max-w-5xl max-h-[340px]">
-          {filteredTools.length === 0 ? (
-            <div className="col-span-full flex items-center justify-center min-h-[180px] text-center text-muted-foreground">
-              No tools found.
-            </div>
-          ) : (
-            filteredTools.map((tool) => (
-              <Link
-                key={tool.name}
-                href={tool.href}
-                className="group rounded-2xl bg-card shadow-lg hover:shadow-xl transition p-6 flex flex-col gap-3 border border-border/30 hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/40 min-h-[180px]"
-              >
-                <div className="flex items-center gap-3 mb-2">
-                  {tool.icon}
-                  <span className="font-semibold text-lg">{tool.name}</span>
-                </div>
-                <p className="text-muted-foreground text-sm flex-1">
-                  {tool.description}
-                </p>
-                <span className="mt-2 inline-flex items-center gap-1 text-primary font-medium text-sm opacity-80 group-hover:opacity-100 transition">
-                  Open <ArrowRight className="w-4 h-4" />
-                </span>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {found.map(({ name, text, href, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} className="group flex h-full gap-4 rounded-2xl border bg-card p-5 outline-none transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-lg focus-visible:ring-3 focus-visible:ring-ring/50">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent text-primary transition group-hover:bg-primary group-hover:text-primary-foreground"><Icon className="size-6" aria-hidden="true" /></span>
+                <span><span className="block font-semibold">{name}</span><span className="mt-1 block text-sm text-muted-foreground text-pretty">{text}</span></span>
               </Link>
-            ))
-          )}
-        </div>
+            </li>
+          ))}
+        </ul>
+        {found.length === 0 ? <p role="status" className="text-muted-foreground">No tool found for “{search}”.</p> : null}
       </main>
-      {/* Footer */}
-      <footer className="w-full py-6 text-center text-xs text-muted-foreground border-t border-border/40">
-        &copy; {new Date().getFullYear()} Swiss Army Tools. Built with Next.js,
-        Tailwind CSS, and shadcn/ui.
-      </footer>
-    </div>
+    </>
   );
 }
